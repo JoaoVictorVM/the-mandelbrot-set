@@ -2,6 +2,7 @@ package renderer
 
 import (
 	"context"
+	"fmt"
 	"runtime"
 	"sync"
 	"time"
@@ -12,7 +13,14 @@ import (
 
 const bytesPerPixel = 4
 
+// Indirecao para que os testes possam injetar uma falha e exercitar o recover dos workers.
+var computeRow = renderRow
+
 func Render(ctx context.Context, params RenderParams) (RenderResult, error) {
+	if err := ctx.Err(); err != nil {
+		return RenderResult{Cancelled: true}, err
+	}
+
 	if _, err := palette.Color(params.Palette, 0, 1); err != nil {
 		return RenderResult{}, err
 	}
@@ -31,19 +39,52 @@ func Render(ctx context.Context, params RenderParams) (RenderResult, error) {
 	}
 	close(rows)
 
+	stopCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	panicCh := make(chan error, 1)
+
 	var wg sync.WaitGroup
 	for i := 0; i < workers; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
+			defer func() {
+				if recovered := recover(); recovered != nil {
+					select {
+					case panicCh <- fmt.Errorf("renderer: panic no worker: %v", recovered):
+					default:
+					}
+					cancel()
+				}
+			}()
+
 			for y := range rows {
-				renderRow(params, pixels, y)
+				select {
+				case <-stopCtx.Done():
+					return
+				default:
+				}
+
+				computeRow(params, pixels, y)
 			}
 		}()
 	}
 	wg.Wait()
 
-	return RenderResult{Pixels: pixels, Duration: time.Since(start)}, nil
+	duration := time.Since(start)
+
+	select {
+	case err := <-panicCh:
+		return RenderResult{Duration: duration}, err
+	default:
+	}
+
+	if err := ctx.Err(); err != nil {
+		return RenderResult{Duration: duration, Cancelled: true}, err
+	}
+
+	return RenderResult{Pixels: pixels, Duration: duration}, nil
 }
 
 func renderRow(params RenderParams, pixels []byte, y int) {
