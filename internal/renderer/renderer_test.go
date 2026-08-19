@@ -3,8 +3,10 @@ package renderer
 import (
 	"bytes"
 	"context"
+	"errors"
 	"runtime"
 	"testing"
+	"time"
 
 	"mandelbrot/internal/palette"
 	"mandelbrot/internal/viewport"
@@ -97,5 +99,98 @@ func TestRender_DurationIsPositive(t *testing.T) {
 
 	if result.Duration <= 0 {
 		t.Errorf("Duration = %v, want maior que zero", result.Duration)
+	}
+}
+
+func TestRender_AlreadyCancelledContextShortCircuits(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	result, err := Render(ctx, defaultParams())
+
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("erro = %v, want context.Canceled", err)
+	}
+	if !result.Cancelled {
+		t.Error("Cancelled = false, want true")
+	}
+	if result.Pixels != nil {
+		t.Errorf("Pixels = %d bytes, want nil", len(result.Pixels))
+	}
+}
+
+func TestRender_CancelledMidRenderStopsPromptly(t *testing.T) {
+	params := defaultParams()
+	params.Width = 800
+	params.Height = 800
+	params.MaxIterations = 5000
+
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(10 * time.Millisecond)
+		cancel()
+	}()
+
+	start := time.Now()
+	result, err := Render(ctx, params)
+	elapsed := time.Since(start)
+
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("erro = %v, want context.Canceled", err)
+	}
+	if !result.Cancelled {
+		t.Error("Cancelled = false, want true")
+	}
+	if result.Pixels != nil {
+		t.Errorf("Pixels = %d bytes, want nil", len(result.Pixels))
+	}
+	if elapsed > time.Second {
+		t.Errorf("render cancelado levou %v, want bem abaixo do render completo", elapsed)
+	}
+}
+
+func TestRender_SubsequentRenderSucceedsAfterCancellation(t *testing.T) {
+	cancelledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	if _, err := Render(cancelledCtx, defaultParams()); err == nil {
+		t.Fatal("render com contexto cancelado nao retornou erro")
+	}
+
+	params := defaultParams()
+
+	result, err := Render(context.Background(), params)
+	if err != nil {
+		t.Fatalf("render seguinte retornou erro: %v", err)
+	}
+	if result.Cancelled {
+		t.Error("Cancelled = true, want false")
+	}
+	if want := params.Width * params.Height * 4; len(result.Pixels) != want {
+		t.Errorf("len(Pixels) = %d, want %d", len(result.Pixels), want)
+	}
+}
+
+func TestRender_WorkerPanicIsRecoveredAsError(t *testing.T) {
+	original := computeRow
+	t.Cleanup(func() { computeRow = original })
+
+	computeRow = func(params RenderParams, pixels []byte, y int) {
+		if y == 0 {
+			panic("falha injetada")
+		}
+		original(params, pixels, y)
+	}
+
+	result, err := Render(context.Background(), defaultParams())
+
+	if err == nil {
+		t.Fatal("panic no worker nao virou erro")
+	}
+	if result.Cancelled {
+		t.Error("Cancelled = true, want false")
+	}
+	if result.Pixels != nil {
+		t.Errorf("Pixels = %d bytes, want nil", len(result.Pixels))
 	}
 }
