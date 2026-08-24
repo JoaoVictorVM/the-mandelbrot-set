@@ -1,3 +1,5 @@
-import { init } from './canvas.js';
+import { init as initCanvas } from './canvas.js';
+import { init as initZoomPan } from './zoom-pan.js';
 
-init();
+initCanvas();
+initZoomPan();
