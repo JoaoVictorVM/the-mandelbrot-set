@@ -41,7 +41,7 @@ func Page() templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"app\"><header class=\"app__header\"><h1 class=\"app__title\">Mandelbrot Explorer</h1><div class=\"app__actions\"><button type=\"button\" class=\"button\" id=\"reset\">Reset</button></div></header><main class=\"canvas-area\"><canvas class=\"canvas-area__canvas\" id=\"fractal\"></canvas><div class=\"canvas-area__loading\" id=\"loading\" hidden>Renderizando...</div></main><footer class=\"app__panel\"><div class=\"controls\" id=\"controls\"></div><div class=\"render-info\" id=\"render-info\"></div></footer></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"app\"><header class=\"app__header\"><h1 class=\"app__title\">Mandelbrot Explorer</h1><div class=\"app__actions\"><button type=\"button\" class=\"button button--icon\" id=\"zoom-out\" aria-label=\"Diminuir zoom\">-</button> <button type=\"button\" class=\"button button--icon\" id=\"zoom-in\" aria-label=\"Aumentar zoom\">+</button> <button type=\"button\" class=\"button\" id=\"reset\">Reset</button></div></header><main class=\"canvas-area\"><canvas class=\"canvas-area__canvas\" id=\"fractal\"></canvas><div class=\"canvas-area__loading\" id=\"loading\" hidden>Renderizando...</div></main><footer class=\"app__panel\"><div class=\"controls\" id=\"controls\"></div><div class=\"render-info\" id=\"render-info\"></div></footer></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
