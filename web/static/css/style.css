@@ -77,6 +77,24 @@ body {
     height: 100%;
 }
 
+.canvas-area__loading {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid #2e3444;
+    border-radius: 999px;
+    background-color: rgba(18, 21, 28, 0.85);
+    color: #9aa3b8;
+    font-size: 0.8rem;
+    letter-spacing: 0.02em;
+    pointer-events: none;
+}
+
+.canvas-area__loading[hidden] {
+    display: none;
+}
+
 .app__panel {
     display: flex;
     flex-wrap: wrap;
