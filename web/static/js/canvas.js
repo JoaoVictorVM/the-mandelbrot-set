@@ -12,7 +12,7 @@ let canvas = null;
 let context = null;
 let loadingIndicator = null;
 let loadingTimer = null;
-let resizeTimer = null;
+let renderTimer = null;
 let latestRenderToken = 0;
 
 function clamp(value, min, max) {
@@ -84,9 +84,13 @@ export async function render() {
 	}
 }
 
+export function scheduleRender(debounceMs) {
+	window.clearTimeout(renderTimer);
+	renderTimer = window.setTimeout(render, debounceMs);
+}
+
 function onResize() {
-	window.clearTimeout(resizeTimer);
-	resizeTimer = window.setTimeout(render, RESIZE_DEBOUNCE_MS);
+	scheduleRender(RESIZE_DEBOUNCE_MS);
 }
 
 export function init() {
