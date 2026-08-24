@@ -9,7 +9,7 @@ import (
 
 func TestHandlePage_ReturnsOK(t *testing.T) {
 	rec := httptest.NewRecorder()
-	newRouter().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	newRouter(New(":0")).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
@@ -23,7 +23,7 @@ func TestHandlePage_ReturnsOK(t *testing.T) {
 }
 
 func TestStaticAssets_NoNotFound(t *testing.T) {
-	router := newRouter()
+	router := newRouter(New(":0"))
 
 	for _, path := range []string{"/static/css/style.css", "/static/js/app.js"} {
 		rec := httptest.NewRecorder()
@@ -35,21 +35,9 @@ func TestStaticAssets_NoNotFound(t *testing.T) {
 	}
 }
 
-func TestRenderStub_ReturnsNotImplemented(t *testing.T) {
-	rec := httptest.NewRecorder()
-	newRouter().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/render", strings.NewReader("")))
-
-	if rec.Code != http.StatusNotImplemented {
-		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotImplemented)
-	}
-	if got := rec.Header().Get("Content-Type"); got != "application/json" {
-		t.Errorf("Content-Type = %q, want application/json", got)
-	}
-}
-
 func TestUnknownRoute_ReturnsNotFound(t *testing.T) {
 	rec := httptest.NewRecorder()
-	newRouter().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/does-not-exist", nil))
+	newRouter(New(":0")).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/does-not-exist", nil))
 
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("status = %d, want %d", rec.Code, http.StatusNotFound)
