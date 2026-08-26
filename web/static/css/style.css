@@ -120,6 +120,30 @@ body {
     font-size: 0.875rem;
 }
 
+.control {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.control__label {
+    color: #9aa3b8;
+}
+
+.control__field {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #2e3444;
+    border-radius: 6px;
+    background-color: #1a1f2b;
+    color: #e6e8ee;
+    font: inherit;
+    font-size: 0.875rem;
+}
+
+.control__field[type="number"] {
+    width: 6rem;
+}
+
 .render-info {
     color: #9aa3b8;
     font-variant-numeric: tabular-nums;
