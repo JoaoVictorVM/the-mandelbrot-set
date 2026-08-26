@@ -22,7 +22,13 @@ function canvasSize() {
 	return { rect, width: rect.width, height: rect.height };
 }
 
+// Um container ainda sem tamanho (janela minimizada, painel recolhido) faria a
+// conversao dividir por zero e gravar NaN no estado, que o backend receberia como 0.
 function applyViewport(viewport) {
+	if (!Number.isFinite(viewport.centerX) || !Number.isFinite(viewport.centerY) || !Number.isFinite(viewport.zoom)) {
+		return;
+	}
+
 	state.viewport.centerX = viewport.centerX;
 	state.viewport.centerY = viewport.centerY;
 	state.viewport.zoom = viewport.zoom;
