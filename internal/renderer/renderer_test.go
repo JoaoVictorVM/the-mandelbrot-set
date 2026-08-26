@@ -92,7 +92,14 @@ func TestRender_ConcurrentMatchesSequentialOutput(t *testing.T) {
 }
 
 func TestRender_DurationIsPositive(t *testing.T) {
-	result, err := Render(context.Background(), defaultParams())
+	// Carga maior que a granularidade do relogio do sistema: com o render padrao
+	// o tempo medido pode arredondar para zero no Windows.
+	params := defaultParams()
+	params.Width = 400
+	params.Height = 400
+	params.MaxIterations = 1000
+
+	result, err := Render(context.Background(), params)
 	if err != nil {
 		t.Fatalf("Render retornou erro: %v", err)
 	}
@@ -192,5 +199,26 @@ func TestRender_WorkerPanicIsRecoveredAsError(t *testing.T) {
 	}
 	if result.Pixels != nil {
 		t.Errorf("Pixels = %d bytes, want nil", len(result.Pixels))
+	}
+}
+
+func TestRender_ConcurrentOutputIsDeterministic(t *testing.T) {
+	params := defaultParams()
+	params.Workers = runtime.NumCPU()
+
+	first, err := Render(context.Background(), params)
+	if err != nil {
+		t.Fatalf("primeiro render retornou erro: %v", err)
+	}
+
+	for run := 2; run <= 3; run++ {
+		result, err := Render(context.Background(), params)
+		if err != nil {
+			t.Fatalf("render %d retornou erro: %v", run, err)
+		}
+
+		if !bytes.Equal(first.Pixels, result.Pixels) {
+			t.Errorf("render %d produziu buffer diferente do primeiro", run)
+		}
 	}
 }
