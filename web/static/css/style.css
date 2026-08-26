@@ -149,6 +149,20 @@ body {
     font-variant-numeric: tabular-nums;
 }
 
+.info {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+}
+
+.info__label {
+    color: #6f7a92;
+}
+
+.info__value {
+    color: #cdd4e4;
+}
+
 @media (max-width: 640px) {
     .app__panel {
         flex-direction: column;
