@@ -8,6 +8,8 @@ const MAX_HEIGHT = 2160;
 const LOADING_DELAY_MS = 500;
 const RESIZE_DEBOUNCE_MS = 150;
 
+export const RENDER_COMPLETE_EVENT = 'render:complete';
+
 let canvas = null;
 let context = null;
 let loadingIndicator = null;
@@ -73,6 +75,7 @@ export async function render() {
 		state.lastRenderDurationMs = result.durationMs;
 		state.lastResolution = result.resolution;
 		hideLoading();
+		window.dispatchEvent(new CustomEvent(RENDER_COMPLETE_EVENT));
 	} catch (error) {
 		// Um render superado ja tem outro no lugar cuidando do indicador;
 		// nos demais erros o indicador permanece visivel, pois nao ha UI de erro no MVP.
